@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081825">
+  <meta name="description" content="전국 소음 측정 지점과 지역 건강지표를 함께 탐색하는 연구 시연 웹사이트">
+  <title>소음과 건강 지도 | NOISE+HEALTH</title>
+  <link rel="stylesheet" href="./styles.css?v=clinical1">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="#home" aria-label="소음과 건강 지도 처음으로"><span class="logo-mark">◉</span><span>NOISE<span class="logo-plus">+</span>HEALTH</span></a>
+    <nav aria-label="주요 메뉴"><a href="#explore">지역 탐색</a><a href="#method">분석 방법</a><a href="#sources">데이터 출처</a></nav>
+    <span class="top-chip"><span class="live-dot"></span> P실무프로젝트 · 연구 시연</span>
+  </header>
+
+  <main id="home">
+    <section class="hero shell">
+      <div class="hero-copy"><div class="eyebrow">환경 데이터를 건강의 언어로</div><h1>우리 동네의 소음,<br><em>건강과 함께 읽다.</em></h1><p>전국에서 지역을 고르고, 관측 지점을 살펴보고, 소음 요인을 넣고 빼며 실제 지표를 살펴보고, 지역의 건강 통계를 함께 읽습니다.</p>
+        <div class="hero-actions"><a class="primary-btn" href="#explore">전국 지도 살펴보기 <span>↗</span></a><span class="hero-note">시·도 탐색 → 지점 선택 → 비교</span></div>
+      </div>
+      <div class="hero-graphic" aria-hidden="true"><div class="hero-halo one"></div><div class="hero-halo two"></div><div class="hero-halo three"></div><div class="hero-core">NOISE<span>+</span></div><div class="hero-label a">도로 교통</div><div class="hero-label b">지역 건강</div><div class="hero-label c">관측자료 비교</div></div>
+    </section>
+
+    <section id="explore" class="workspace shell">
+      <div class="section-title"><div><div class="eyebrow">01 / EXPLORE</div><h2>전국 소음 · 건강 탐색</h2><p>지도에서 시·도를 선택한 뒤, 표시된 지점을 선택해 상세 정보를 확인하세요</p></div><div class="mode-pill" id="mode-pill">● 실제 행정경계 · 공식 측정소 좌표</div></div>
+      <div class="notice" role="status"><strong>자료 안내</strong><span id="data-status">행정경계·측정소·건강지표를 불러오고 있습니다.</span><button type="button" class="mode-switch" id="data-mode-toggle">측정값 다시 조회</button></div>
+      <div class="dashboard">
+        <aside class="side-panel panel">
+          <div class="panel-kicker">지역 선택 <span>STEP 01</span></div>
+          <label class="select-label" for="region-select">시·도</label><select id="region-select" aria-label="시도 선택"></select>
+          <label class="select-label" for="district-select">시·군·구</label><select id="district-select" aria-label="시군구 선택"></select>
+          <div class="divider"></div>
+          <div class="panel-kicker">측정 지점 <span id="station-count">0개</span></div>
+          <p class="small-muted">공식 측정소 좌표입니다. 수치가 없는 지점은 조회일 값과 일치하지 않은 경우입니다.</p>
+          <div class="station-list" id="station-list"></div>
+          <a class="text-link" href="https://www.noiseinfo.or.kr/noise/data.do" target="_blank" rel="noopener noreferrer">공식 측정 지점 확인 ↗</a>
+        </aside>
+
+        <div class="map-panel panel">
+          <div class="map-header"><div><span class="map-overline" id="map-overline">전국 탐색</span><h3 id="map-heading">대한민국 · 시·도 선택</h3></div><div class="map-tools"><span class="map-legend"><i></i> 실제 측정소</span><button type="button" id="reset-map" title="전국 보기">전국 보기 ↗</button></div></div>
+          <div class="map-canvas" id="map-canvas" role="group" aria-label="실제 행정경계 및 측정소 지도"><svg id="korea-map" viewBox="0 0 760 720" aria-label="대한민국 시·도 실제 행정경계" role="img"></svg><svg id="detail-map" viewBox="0 0 760 720" aria-label="시·군·구 경계 및 실제 측정소 좌표" role="img" hidden></svg><div class="map-factor-controls" id="map-factor-controls" aria-label="소음 요인 선택"></div></div>
+          <div class="map-footer"><span>ⓘ 큰 점: 측정소 · 작은 점·선·영역: 선택한 요인의 도로 조사 지점, 철도 중심선·역, 공항 지정구역·공항 위치 · 점의 위치는 소음 기여도가 아님</span><span id="map-foot-context">지도를 눌러 지역 선택</span></div>
+        </div>
+
+        <aside class="insight-panel panel"><div class="panel-kicker">선택 지점 <span>STEP 02</span></div><div class="selected-label" id="selected-place">전국</div><h3 id="selected-station">측정소를 선택하세요</h3><div class="measurement"><strong id="noise-number">—</strong><span>dB(A)</span></div><div class="metric-sub" id="metric-sub">조회일 측정값 연결 전</div><div class="metric-rule"></div><div class="meta-row"><span>측정 분류</span><b id="station-type">환경소음 자동측정소</b></div><div class="meta-row"><span>지역 대표성</span><b>해당 지점에 한함</b></div><div class="meta-row"><span>소음 지표</span><b>API 공개 일평균 소음도</b></div><div class="insight-callout"><strong>숫자를 읽는 방법</strong><p id="station-explain">한 측정소의 하루 수치가 지역 주민의 장기 노출량을 뜻하지는 않습니다.</p></div><button id="jump-analysis" class="outline-btn" type="button">요인·질환 비교 보기 <span>↓</span></button></aside>
+      </div>
+    </section>
+
+    <section class="analysis shell" id="analysis">
+      <div class="section-title"><div><div class="eyebrow">02 / ANALYZE</div><h2>요인을 가감하며 지표를 살펴보고,<br>지역 건강 현황을 함께 읽습니다</h2></div><span class="section-aside">요인 포함·제외 · 진료 현황 · 해석 범위</span></div>
+      <div class="analysis-grid">
+        <article class="factor-card panel"><div class="card-heading"><span class="card-icon">⌖</span><div><h3>소음 요인 가감 · 회귀 예측 시연</h3><p>아이콘을 눌러 요인별 실제 지표와 모형상 예측 성분을 포함하거나 제외해 보세요</p></div><span class="demo-tag">2025 탐색모형 · N=70</span></div><div class="factor-list" id="factor-list" role="group" aria-label="소음 요인 선택"></div><div class="factor-detail" id="factor-detail" aria-live="polite"></div><div class="factor-level-title"><strong>현재 선택 조합의 예측값</strong><span>평균 수준 대비 모형 성분 · 인과효과 아님</span></div><div class="factor-levels" id="factor-levels" aria-live="polite"></div><div class="factor-bottom" id="factor-note"></div></article>
+        <article class="health-card panel"><div class="card-heading"><span class="card-icon mint">♡</span><div><h3>관심 질환 · 진단·진료 현황</h3><p>선택 지역의 확인된 통계만 표시</p></div></div><div class="health-area" id="health-area"></div><div class="source-strip"><strong>해석 기준</strong><p>고혈압 의료이용률과 진단 경험률은 서로 다른 정의입니다. 수면·정신건강은 진료인원이며 시·군·구와 시·도 단위가 섞여 있습니다. 서로 수치 크기를 비교하거나 지점 소음의 인과 효과로 해석하지 않습니다.</p></div></article>
+        <article class="rank-card panel"><div class="card-heading"><span class="card-icon purple">≡</span><div><h3>다빈도 상병 순위</h3><p><span id="rank-place">전국 · 2024년 통계</span></p></div><span class="rank-badge">연간 통계</span></div><div id="rank-area" aria-live="polite"></div><div class="source-strip"><strong>읽는 방법</strong><p>전국 2024년 공단 순위와 선택 시·도 2025년 심평원 순위는 서로 다른 통계입니다. 소음 관련성 또는 실시간 검색량 순위가 아닙니다. 시·군·구 순위는 제공하지 않습니다.</p></div></article>
+      </div>
+      <div class="compare-card panel"><div class="compare-head"><div><span class="card-icon purple">≋</span><div><h3>비슷한 소음 환경, 다른 건강지표</h3><p>같은 분류의 측정소를 찾아 2024년 지역 통계를 나란히 표시합니다</p></div></div><label for="compare-select">비교 지역 <select id="compare-select"></select></label></div><div class="compare-body" id="compare-body"></div><p class="compare-caveat" id="compare-caveat">동일 시기·분류의 실제 측정 지점을 찾습니다.</p></div>
+    </section>
+
+    <section class="method shell" id="method"><div class="section-title"><div><div class="eyebrow">03 / RESEARCH DESIGN</div><h2>데이터가 말할 수 있는 범위까지</h2></div></div><div class="method-grid"><div class="method-item"><span>01</span><h3>결과변수와 분석 단위</h3><p>2025년 일반 환경소음 측정소 86곳의 연평균 소음도를 만들고, 요인 자료가 모두 관측된 70곳으로 탐색적 다중선형회귀를 적합했습니다. 질환 통계는 회귀 결과변수가 아니라 별도 지역 현황으로 제시합니다.</p></div><div class="method-item"><span>02</span><h3>요인 가감의 의미</h3><p>도로·상권·철도·공장·대중교통·항공의 표준화 변수를 함께 적합했습니다. 화면에서 요인을 끄면 그 요인의 지점별 모형 성분을 0, 즉 분석표본 평균 수준으로 되돌립니다. 실제 소음원을 제거한 상황이나 정책효과를 뜻하지 않습니다.</p></div><div class="method-item"><span>03</span><h3>모형 성능과 해석 범위</h3><p>전체 6요인 모형의 수정 R²는 0.443, LOOCV RMSE는 3.25 dBA, 최대 VIF는 1.34입니다. 동일 연도 단면자료이며 공장·대중교통은 시군구 값이 반복되고 철도는 운행횟수를 반영하지 못했으므로 인과효과가 아닌 탐색적 예측으로만 해석합니다.</p></div></div></section>
+
+    <section class="sources shell" id="sources"><div class="section-title"><div><div class="eyebrow">04 / DATA NOTES</div><h2>어떤 자료로 만들었나요?</h2></div></div><div class="source-grid"><a href="https://github.com/KnellBalm/kr-admin-geojson" target="_blank" rel="noopener noreferrer"><span>00 · 지도</span><strong>전국 행정경계</strong><small>2023년 시·도 및 시·군·구</small><i>↗</i></a><a href="https://www.noiseinfo.or.kr/noise/data.do" target="_blank" rel="noopener noreferrer"><span>01 · 좌표</span><strong>국가소음정보시스템</strong><small>일반 환경소음 측정소 86곳</small><i>↗</i></a><a href="https://www.data.go.kr/data/3042013/fileData.do" target="_blank" rel="noopener noreferrer"><span>02 · 소음</span><strong>한국환경공단 환경소음 자동측정망</strong><small>2025년 지점별 연평균 분석값</small><i>↗</i></a><a href="https://www.data.go.kr/data/15083033/fileData.do" target="_blank" rel="noopener noreferrer"><span>03 · 상권</span><strong>소상공인시장진흥공단 상가(상권)정보</strong><small>2025-12-31 전국 파일 · 측정소 반경 500m</small><i>↗</i></a><a href="https://chronic.kdca.go.kr/chs/stats/statsMain.do" target="_blank" rel="noopener noreferrer"><span>04 · 건강</span><strong>질병관리청 지역사회건강조사</strong><small>2024년 고혈압 진단 경험률</small><i>↗</i></a><a href="https://www.who.int/europe/publications/i/item/WHO-EURO-2018-3287-43046-60243" target="_blank" rel="noopener noreferrer"><span>05 · 연구</span><strong>WHO 환경소음 가이드라인</strong><small>소음과 건강에 관한 선행 근거</small><i>↗</i></a><a href="https://www.nhis.or.kr/nhis/together/wbhaec06900m01.do?article.offset=0&amp;articleLimit=10&amp;articleNo=11006400&amp;mode=view" target="_blank" rel="noopener noreferrer"><span>06 · 질환 순위</span><strong>국민건강보험공단 2024 지역별 의료이용통계</strong><small>시·군·구 다빈도 상병 표 · 아직 미연결</small><i>↗</i></a><a href="https://www.data.go.kr/data/3034285/fileData.do" target="_blank" rel="noopener noreferrer"><span>07 · 전국 순위</span><strong>공단 질병소분류별 다빈도 상병</strong><small>2024년 전국 500개 · 진료실인원</small><i>↗</i></a><a href="https://www.data.go.kr/data/15089587/fileData.do" target="_blank" rel="noopener noreferrer"><span>08 · 시·도 순위</span><strong>심평원 3단상병별 시도 통계</strong><small>2025년 시·도별 환자수</small><i>↗</i></a><a href="https://www.data.go.kr/data/15064607/fileData.do" target="_blank" rel="noopener noreferrer"><span>09 · 고혈압</span><strong>공단 고혈압 의료이용률</strong><small>2024년 시·군·구 · 주상병+처방</small><i>↗</i></a><a href="https://www.data.go.kr/data/15124322/fileData.do" target="_blank" rel="noopener noreferrer"><span>10 · 수면</span><strong>공단 수면장애 진료정보</strong><small>2024년 시·군·구 진료인원</small><i>↗</i></a><a href="https://www.data.go.kr/data/15148649/fileData.do" target="_blank" rel="noopener noreferrer"><span>11 · 정신건강</span><strong>공단 불안·우울 진료현황</strong><small>2024년 시·도 · F32/F41 별도</small><i>↗</i></a></div><p class="source-extra">회귀 결합: <b>2025 View-T 도로구간별 추정교통량</b>, <b>2025-12-31 전국 상가(상권)정보</b>, <b>국가기본도 철도중심선</b>, <b>한국산업단지공단 전국등록공장현황</b>, <b>국토교통부 시군구별 시간대별 대중교통이용인원수</b>, <b>2025년 공항별 항공통계</b>. 지도 보조자료로 도시철도 역사·공항 위치·공항소음/소음대책지역을 표시했습니다. 구별 고혈압 수치는 <a href="https://www.gjccvc.co.kr/static/sub.php?PID=030101" target="_blank" rel="noopener noreferrer">전남대학교병원 권역심뇌혈관질환센터 통계플랫폼</a>과 대조했습니다.</p><div class="source-disclaimer"><b>회귀 해석:</b> 2025년 연평균 소음과 6개 요인을 연결한 동일 연도 단면 탐색모형입니다. 86개 측정소 중 완전사례 70개로 적합했으며 수정 R² 0.443, LOOCV RMSE 3.25 dBA, 최대 VIF 1.34입니다. 요인을 끄는 기능은 해당 지점의 회귀 성분을 분석표본 평균 수준으로 되돌리는 계산 시연이며 실제 소음원의 제거·정책효과·인과효과가 아닙니다. 공장과 대중교통은 시군구 값이 반복되고, 상권은 실제 영업시간이 없으며, 철도는 운행횟수를 반영하지 못했습니다. 전국 2024년 상위 500개와 시·도 2025년 상위 10개는 서로 다른 출처·연도이며 질환 진료인원은 신규 발병이 아닙니다.</div></section>
+  </main>
+  <footer><div class="shell footer-inner"><span class="logo"><span class="logo-mark">◉</span> NOISE<span class="logo-plus">+</span>HEALTH</span><span>지역 소음과 건강지표 통합 탐색 · P실무프로젝트</span><a href="#home">맨 위로 ↑</a></div></footer>
+  <script src="./app.js?v=regression1" defer></script>
+</body>
+</html>

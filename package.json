@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"dev":"node dev.mjs","build":"python prepare-data.py && node build.mjs"}}
