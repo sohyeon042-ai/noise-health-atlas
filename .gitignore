@@ -1,0 +1,8 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# Local dependencies and Site deployment identity
+node_modules/
+.openai/hosting.json

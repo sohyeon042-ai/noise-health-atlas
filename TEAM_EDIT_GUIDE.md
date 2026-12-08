@@ -45,10 +45,19 @@ npm run dev
 
 ## API 인증키 관리
 
-- 실제 키를 `.env.example`, JavaScript, JSON, README에 입력하지 않기
-- 로컬에서는 `.env` 파일을 사용하고 GitHub에는 올리지 않기
-- 배포할 때는 호스팅 서비스의 환경변수 또는 Secrets에 저장
-- 채팅이나 화면 캡처에 키가 노출된 경우 해당 기관에서 재발급 권장
+로컬 개발:
+
+1. `cp .env.example .env`를 실행합니다.
+2. `.env`의 `DATA_GO_KR_SERVICE_KEY=` 뒤에 본인의 실제 키를 입력합니다.
+3. `npm run dev`를 실행합니다. 로컬 개발 서버가 `.env` 값을 읽습니다.
+
+실제 사이트 배포:
+
+- Sites 프로젝트의 환경변수 설정에서 `DATA_GO_KR_SERVICE_KEY`를 추가하고 비밀 값으로 저장합니다.
+- 실제 키를 `.env.example`, JavaScript, JSON, README, GitHub 이슈·PR에 넣지 않습니다.
+- 팀원에게는 키 자체를 GitHub나 일반 채팅으로 보내지 않습니다. 조직에서 승인한 비밀 저장소를 사용하거나 각자 발급받은 키를 사용합니다.
+- `.gitignore`가 `.env`를 제외합니다. `.env.example`은 값이 비어 있는 템플릿으로 저장소에 포함됩니다.
+- 키가 노출된 경우 제공 기관에서 폐기·재발급합니다.
 
 ## 수정 후 확인 목록
 
