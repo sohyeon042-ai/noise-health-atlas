@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const map={x:lon=>(lon-124.3)*80,y:lat=>(39.4-lat)*100};
-const state={provinces:[],districts:[],registry:[],health:null,clinical:null,rankMode:'national',region:null,district:'',station:null,view:'national',values:new Map(),compare:'',selectedFactor:'road',enabledFactors:new Set(['rail','air','commerce','people','factory','road']),factors:null,locations:null,spatial:null,regression:null};
+const state={provinces:[],districts:[],registry:[],health:null,clinical:null,healthOutcomes:null,rankMode:'national',region:null,district:'',station:null,view:'national',values:new Map(),compare:'',selectedFactor:'road',enabledFactors:new Set(['rail','air','commerce','people','factory','road']),factors:null,locations:null,spatial:null,regression:null};
 const factorInfo=[
  {id:'rail',icon:'🚆',name:'철도',primary:'철도 중심선 1km 지수감쇠 근접도',support:'가장 가까운 철도 중심선까지 거리',purpose:'철도선과 측정소의 공간적 인접도를 제한적으로 반영합니다. 열차 운행횟수·차종·지하·방음 여부는 반영하지 못했습니다.',source:'2026-07 국가기본도 철도중심선 16개 지역 · 위치 대리지표'},
  {id:'air',icon:'✈',name:'항공',primary:'운항편수 × 공항거리 감쇠 대리지표',support:'최근접 공항 일평균 운항편수 · 직선거리',purpose:'공항의 실제 운항규모와 측정소까지 거리를 한 변수로 결합했습니다. 비행경로와 시간대별 운항은 반영하지 못했습니다.',source:'2025년 공항별 항공통계 · 공항 위치정보'},
@@ -109,6 +109,13 @@ function renderHealth(){
  const hy=hypertension||provincialHy,hyPlace=hypertension?district:state.region;
  const sleep=district?c.sleep2024[district]:undefined;
  const mood=state.region?c.mood2024[state.region]:null;
+ const sggCode=state.district||s?.districtCode;
+ const healthOutcome=state.healthOutcomes?.districts.find(x=>x.sig_cd===sggCode);
+ const moodOutcome=healthOutcome?.depression_mood_experience;
+ const phq9Outcome=healthOutcome?.depression_phq9_symptoms;
+ const ischemicOutcome=healthOutcome?.ischemic_utilization;
+ const ischemicRate=ischemicOutcome?.standardized_percent??ischemicOutcome?.crude_percent;
+ const ischemicMethod=ischemicOutcome?.standardized_percent!=null?'표준화':'조율(부천시 통합)';
  const chsDistrict=s?.districtFull?h.district[s.districtFull]:undefined;
  const chsProvince=state.region?h.province[state.region]:undefined;
  const chs=chsDistrict??chsProvince;
@@ -117,10 +124,11 @@ function renderHealth(){
   ['고혈압 진단 경험률 · 별도 조사',chs!=null?chs.toFixed(1)+'%':'—',chs!=null?`2024 · ${chsDistrict!=null?s.districtFull:state.region} · 30세 이상 · 연령표준화`:'지역사회건강조사 수치 연결 전'],
   ['수면장애 진료인원',sleep!=null?num(sleep)+'명':'—',sleep!=null?`2024 · ${district} 주민 · 건강보험 수면장애 관련 주상병(G47·F51 등) · 연내 중복 제외`:'시·군·구 측정 지점을 선택하면 거주지별 값을 표시'],
   ['우울에피소드 진료인원 · F32',mood?.F32!=null?num(mood.F32)+'명':'—',mood?.F32!=null?`2024 · ${state.region} 주민 · 건강보험 주상병 · 시·도 단위`:'시·도 자료 연결 전'],
-  ['기타 불안장애 진료인원 · F41',mood?.F41!=null?num(mood.F41)+'명':'—',mood?.F41!=null?`2024 · ${state.region} 주민 · 건강보험 주상병 · 시·도 단위`:'시·도 자료 연결 전'],
-  ['허혈성 심장질환', '자료 검증 중', '제공 파일의 ‘구시군’은 행정구역명이 아니고 선별된 진료에피소드만 포함']
+  ['우울증상 유병률 · PHQ-9 ≥ 10',phq9Outcome?.standardized_percent!=null?phq9Outcome.standardized_percent.toFixed(1)+'%':'—',phq9Outcome?`2024 · ${healthOutcome.sgg_name} · PHQ-9 10점 이상 · 연령표준화`:'2024 시·군·구 자료 연결 전'],
+  ['우울감 경험률',moodOutcome?.standardized_percent!=null?moodOutcome.standardized_percent.toFixed(1)+'%':'—',moodOutcome?`2024 · ${healthOutcome.sgg_name} · 2주 이상 일상 지장 우울감 · 연령표준화`:'2024 시·군·구 자료 연결 전'],
+  ['허혈성 심장질환 의료이용률',ischemicRate!=null?ischemicRate.toFixed(2)+'%':'—',ischemicOutcome?`2024 · ${healthOutcome.sgg_name} · 건강보험 전체 의료이용률 · ${ischemicMethod} · 발병률/유병률 아님`:'2024 시·군·구 자료 연결 전']
  ];
- $('health-area').innerHTML=rows.map(([n,v,d])=>`<div class="health-metric"><div><strong>${e(n)}</strong><small>${e(d)}</small></div><span class="value ${v==='자료 검증 중'?'pending':''}">${e(v)}</span></div>`).join('')+`<p class="health-footnote">고혈압 두 지표는 분모·대상 연령·보정 여부가 다릅니다. 수면·정신건강의 진료인원은 지역 규모의 영향을 받으며 신규 발병 인원이 아닙니다. F32·F33·F41 환자를 단순 합산하지 않습니다.</p>`;
+ $('health-area').innerHTML=rows.map(([n,v,d])=>`<div class="health-metric"><div><strong>${e(n)}</strong><small>${e(d)}</small></div><span class="value ${v==='자료 검증 중'?'pending':''}">${e(v)}</span></div>`).join('')+`<p class="health-footnote">고혈압 두 지표는 정의와 보정이 다릅니다. 우울감 경험률과 PHQ-9 우울증상 유병률은 서로 다른 설문 지표이며 F32 의료이용인원과 합산하지 않습니다. 허혈성 심장질환 의료이용률은 발병률이나 유병률이 아닙니다.</p>`;
  renderRanking();
 }
 function renderRanking(){
@@ -164,5 +172,5 @@ function renderComparison(){const select=$('compare-select');const previous=stat
  $('compare-body').innerHTML=col(state.region||'선택 지역',here,hereV,hv)+'<div class="versus">VS</div>'+col(target,matched?.s,matched?.v,ov);
  $('compare-caveat').textContent=matched&&hereV?`같은 지점 구분(${hereV.kind})·용도(${hereV.use})의 측정소 중 가장 가까운 소음값을 표시했습니다. 2024년 고혈압은 시·도 연령표준화율이며, 지점 소음과의 인과 효과가 아닙니다.`:'비교 지역의 같은 조건 측정값을 조회하면 실제 지점끼리 대조합니다. 시·도 고혈압률은 지점과 분석 단위가 다릅니다.';
 }
-async function init(){try{const [p,d,s,h,clinical,road,transit,factory,locations,spatial,regression]=await Promise.all(['provinces.json','districts.json','stations.json','health-2024.json','clinical-2024-25.json','road-2025.json','transit-2025.json','factories-2025.json','locations-2026.json','spatial-2026.json','regression-2025.json'].map(async f=>{let r=await fetch('/'+f);if(!r.ok)throw Error(f);return r.json()}));state.provinces=p.features;state.districts=d.features;state.registry=s;state.health=h;state.clinical=clinical;state.factors={road,transit,factory};state.locations=locations;state.spatial=spatial;state.regression=regression;$('region-select').innerHTML='<option value="">전국 선택</option>'+p.features.map(provinceName).map(n=>`<option>${e(n)}</option>`).join('');$('region-select').onchange=ev=>ev.target.value?selectRegion(ev.target.value):(state.region=null,state.rankMode='national',state.view='national',render());$('district-select').onchange=ev=>{state.district=ev.target.value;state.station=stations()[0]||null;render()};$('station-list').onclick=ev=>{const btn=ev.target.closest('[data-station]');if(btn){state.station=stations().find(s=>s.name===btn.dataset.station);render()}};$('reset-map').onclick=()=>{state.view='national';render()};$('data-mode-toggle').onclick=async()=>{if(state.region){status('측정값을 다시 조회하고 있습니다.','loading');try{await fetchNoise(state.region,true)}catch{status('소음 API 재조회에 실패했습니다.','demo')}}};$('compare-select').onchange=async ev=>{state.compare=ev.target.value;renderComparison();try{await fetchNoise(state.compare);renderComparison()}catch{renderComparison()}};$('jump-analysis').onclick=()=>$('analysis').scrollIntoView({behavior:'smooth'});state.region=null;render();status(`실제 행정경계·측정소 86곳과 2025년 6개 소음 요인을 연결했습니다. 70개 완전사례의 탐색적 회귀모형은 수정 R² ${regression.model.adjustedR2.toFixed(3)}, LOOCV RMSE ${regression.model.loocvRmse.toFixed(2)} dBA입니다.`);}catch(err){status('지도 자료를 불러오지 못했습니다. 페이지를 새로고침해 주세요.','demo');console.error(err)}}
+async function init(){try{const [p,d,s,h,clinical,healthOutcomes,road,transit,factory,locations,spatial,regression]=await Promise.all(['provinces.json','districts.json','stations.json','health-2024.json','clinical-2024-25.json','health-outcomes-2024.json','road-2025.json','transit-2025.json','factories-2025.json','locations-2026.json','spatial-2026.json','regression-2025.json'].map(async f=>{let r=await fetch('/'+f);if(!r.ok)throw Error(f);return r.json()}));state.provinces=p.features;state.districts=d.features;state.registry=s;state.health=h;state.clinical=clinical;state.healthOutcomes=healthOutcomes;state.factors={road,transit,factory};state.locations=locations;state.spatial=spatial;state.regression=regression;$('region-select').innerHTML='<option value="">전국 선택</option>'+p.features.map(provinceName).map(n=>`<option>${e(n)}</option>`).join('');$('region-select').onchange=ev=>ev.target.value?selectRegion(ev.target.value):(state.region=null,state.rankMode='national',state.view='national',render());$('district-select').onchange=ev=>{state.district=ev.target.value;state.station=stations()[0]||null;render()};$('station-list').onclick=ev=>{const btn=ev.target.closest('[data-station]');if(btn){state.station=stations().find(s=>s.name===btn.dataset.station);render()}};$('reset-map').onclick=()=>{state.view='national';render()};$('data-mode-toggle').onclick=async()=>{if(state.region){status('측정값을 다시 조회하고 있습니다.','loading');try{await fetchNoise(state.region,true)}catch{status('소음 API 재조회에 실패했습니다.','demo')}}};$('compare-select').onchange=async ev=>{state.compare=ev.target.value;renderComparison();try{await fetchNoise(state.compare);renderComparison()}catch{renderComparison()}};$('jump-analysis').onclick=()=>$('analysis').scrollIntoView({behavior:'smooth'});state.region=null;render();status(`실제 행정경계·측정소 86곳과 2025년 6개 소음 요인을 연결했습니다. 70개 완전사례의 탐색적 회귀모형은 수정 R² ${regression.model.adjustedR2.toFixed(3)}, LOOCV RMSE ${regression.model.loocvRmse.toFixed(2)} dBA입니다.`);}catch(err){status('지도 자료를 불러오지 못했습니다. 페이지를 새로고침해 주세요.','demo');console.error(err)}}
 init();

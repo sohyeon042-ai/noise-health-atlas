@@ -61,10 +61,11 @@ for row in sleep:
         if count is not None:
             output['sleep2024'][normalized(row['시도']) + ' ' + row['시군구'].strip()] = count
 for row in mood:
-    if row['진료년도'].strip() == '2024':
+    code = row['상병코드'].strip()
+    if row['진료년도'].strip() == '2024' and code != 'F41':
         count = number(row['환자수'])
         if count is not None:
-            output['mood2024'].setdefault(normalized(row['시도']), {})[row['상병코드'].strip()] = count
+            output['mood2024'].setdefault(normalized(row['시도']), {})[code] = count
 names = {}
 for row in national:
     rank, count = number(row['순위']), number(row['진료실인원(명)'])
